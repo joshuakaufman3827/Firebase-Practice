@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { initializeApp } from "firebase/app";
-import { auth } from "./firebase/init"
+import { auth, db } from "./firebase/init"
+import { collection, addDoc, getDocs } from ".firebase/firestore";
 import React from 'react';
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -9,8 +10,34 @@ import './App.css'
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
  } from "firebase/auth";
 
- 
- function App() {
+function App() {
+  const [ user, setUser] = React.useState({});
+  const [count, setLoading] = React.useState(true);
+
+  function createPost() {
+    const post = {
+      title: "Land a 400K job",
+      description: "Finish FES",
+    };
+    addDoc(collection(db, "posts"),post)
+  }
+
+  async function getAllPosts() {
+    const data = await getDocs(collection(db, "posts"));
+    const posts = documentSnapshotFromJSON.map((elem) => ({ ...elem.data(), id: elem.id }));
+    console.log(data);
+  }
+
+  React.useEffect (() => {
+    onAuthStateChanged(auth, (user) => {
+      setLoading(false);
+      if (user) {
+        setUser(user);
+      }
+    });
+  }, []);
+
+  function App() {
   console.log('register');
   function register() {
   createUserWithEmailAndPassword(auth, 'email@email.com', 'test123')
@@ -19,22 +46,33 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, on
     })
     .catch((error) => {
       console.log(error);
-    })
+    });
   }
+}
+
+  function login() {
+   createUserWithEmailAndPassword(auth, 'email@email.com', 'test123')
+       .then((user) => {
+      console.log(user)
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+  }
+
   return (
     <div className="App">
-     <button conClick={register}>Register</button>
-     </div>
-  )
+     <button onClick={register}>Register</button>
+     <button onClick={login}></button>
+     <button onClick={logout}></button>
+     {loading ? "loading..." : user.email}
+     <button onClick={CreatePost}>Create Post</button>
+     <button onClick={getAllPosts}>Get All Post</button>
+   </div>
+  );
+}
 
 
-
-
-function App() {
-  const [ user, setUser] = React.useState({});
-  const [count, setLoading] = React.useState(true);
-
-  return (
     <>
       <section id="center">
         <div className="hero">
