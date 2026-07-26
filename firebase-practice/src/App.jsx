@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { initializeApp } from "firebase/app";
 import { auth, db } from "./firebase/init"
-import { collection, addDoc, getDocs } from ".firebase/firestore";
+import { collection, addDoc, getDocs, getDoc } from ".firebase/firestore";
 import React from 'react';
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -13,6 +13,17 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, on
 function App() {
   const [ user, setUser] = React.useState({});
   const [count, setLoading] = React.useState(true);
+
+  function updatePost() {
+    const hardcodedID =;
+    const postRef = doc(db, "Posts", hardcoded);
+    const post = {
+      description: "finish FES"
+      uid: "1",
+      title: "Land a 300k job"
+    };
+    updateDoc(postRef, newPost)
+  }
 
   function createPost() {
     const post = {
@@ -58,6 +69,11 @@ function App() {
     .catch((error) => {
       console.log(error);
     });
+  }
+
+  function getPostByID() {
+    const hardcodedID = 
+
   }
 
   return (
